@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringkas — Kompres & Perjelas File</title>
+<meta name="description" content="Kompres PDF, JPG, PNG, PPTX, DOCX ke ukuran yang kamu tentukan dan perjelas gambar beresolusi rendah. Semua diproses di browser, tanpa upload.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23155e75'/><path d='M18 22h28M22 32h20M26 42h12' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#f4f6f5; --panel:#ffffff; --ink:#14201d; --muted:#5b6b66; --line:#dde4e1;
+  --accent:#155e75; --accent-2:#0e7490; --accent-soft:#e3f1f4; --ok:#166534; --ok-soft:#dcfce7;
+  --warn:#92400e; --warn-soft:#fef3c7; --err:#991b1b; --err-soft:#fee2e2;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(20,32,29,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
+.brand h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.brand p{margin:0;color:var(--muted);font-size:13.5px}
+.privacy{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ok);background:var(--ok-soft);padding:7px 12px;border-radius:999px;font-weight:600}
+.tabs{display:inline-flex;background:#e7ecea;border-radius:12px;padding:4px;gap:4px;margin-bottom:18px}
+.tab{border:0;background:transparent;padding:10px 18px;border-radius:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.hidden{display:none!important}
+.drop{border:2px dashed #b9c7c2;border-radius:12px;padding:34px 18px;text-align:center;cursor:pointer;transition:.15s;background:#fafcfb}
+.drop:hover,.drop.over{border-color:var(--accent-2);background:var(--accent-soft)}
+.drop strong{display:block;font-size:17px;margin:8px 0 4px}
+.drop span{color:var(--muted);font-size:13.5px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0 6px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+input[type=number],select{font:inherit;color:var(--ink);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+input[type=number]:focus,select:focus{outline:2px solid var(--accent-2);outline-offset:1px;border-color:transparent}
+.target{display:flex;gap:8px}
+.target input{flex:1}.target select{width:86px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--accent-2);color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;transition:.15s}
+.btn:hover{background:var(--accent-2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent-2);background:var(--accent-soft)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.list{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.item{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}
+.thumb{width:56px;height:56px;border-radius:9px;background:#eef2f0;display:grid;place-items:center;overflow:hidden;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.meta{min-width:0}
+.name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sub .own{display:inline-flex;align-items:center;gap:4px}
+.sub .own input{width:74px;padding:3px 6px;font-size:12.5px;border-radius:7px}
+.bar{height:6px;background:#e8eeec;border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent-2);transition:width .2s}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.note{font-size:12.5px;color:var(--muted);margin-top:4px}
+.right{display:flex;gap:6px;align-items:center}
+.x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}
+.x:hover{background:#f1f4f3;color:var(--err)}
+.tips{margin-top:18px;font-size:13px;color:var(--muted);background:#f7faf9;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tips b{color:var(--ink)}
+/* enhance */
+.enh{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media (max-width:820px){.enh{grid-template-columns:1fr}.item{grid-template-columns:48px 1fr}.right{grid-column:1/-1;justify-content:flex-end}}
+.side{display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;background:#eef2f0;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.range{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.range div{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.check{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.stage{border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#eef2f0 0 25%,#f8faf9 0 50%) 0 0/20px 20px;min-height:360px;display:grid;place-items:center;position:relative;overflow:hidden}
+.stage .empty{color:var(--muted);text-align:center;padding:30px}
+.cmp{position:relative;user-select:none;touch-action:none;line-height:0}
+.cmp img{display:block;width:100%;height:auto}
+.cmp .after{position:absolute;inset:0;overflow:hidden}
+.cmp .after img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none}
+.cmp .before-img{image-rendering:auto}
+.cmp .handle{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:ew-resize}
+.cmp .handle:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:999px;width:34px;height:34px;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);color:var(--accent)}
+.lbl{position:absolute;top:10px;line-height:1.4;font-size:11.5px;font-weight:800;background:rgba(20,32,29,.72);color:#fff;padding:3px 8px;border-radius:6px;letter-spacing:.03em}
+.lbl.l{left:10px}.lbl.r{right:10px}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+.info{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.info b{color:var(--ink)}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M7 12h10M9.5 17h5"/></svg></div>
+      <div><h1>Ringkas</h1><p>Kompres file ke ukuran yang kamu mau &amp; perjelas gambar</p></div>
+    </div>
+    <div class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Diproses di perangkatmu — tidak ada upload</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="compress">Kompres File</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="enhance">Perjelas Gambar</button>
+  </div>
+
+  <!-- ================= KOMPRES ================= -->
+  <section id="tab-compress" class="panel">
+    <div class="drop" id="drop">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0e7490" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>Tarik file ke sini atau klik untuk memilih</strong>
+      <span>PDF · JPG · JPEG · PNG · WEBP · BMP · PPTX · DOCX · XLSX · file lain (jadi ZIP)</span>
+      <input type="file" id="fileInput" multiple hidden>
+    </div>
+
+    <div class="controls">
+      <label class="f">Target ukuran (semua file)
+        <div class="target">
+          <input type="number" id="targetVal" value="1" min="0.01" step="0.1">
+          <select id="targetUnit"><option value="MB" selected>MB</option><option value="KB">KB</option></select>
+        </div>
+        <div class="presets">
+          <button class="chip" data-p="200KB">200 KB</button><button class="chip" data-p="500KB">500 KB</button>
+          <button class="chip" data-p="1MB">1 MB</button><button class="chip" data-p="2MB">2 MB</button><button class="chip" data-p="5MB">5 MB</button>
+        </div>
+      </label>
+      <label class="f">Format hasil gambar
+        <select id="imgFormat">
+          <option value="auto" selected>Otomatis (JPG; PNG jika transparan)</option>
+          <option value="same">Sama dengan aslinya</option>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp">WEBP (paling kecil)</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </label>
+      <label class="f">Mode PDF
+        <select id="pdfMode">
+          <option value="auto" selected>Otomatis (teks tetap tajam)</option>
+          <option value="smart">Pertahankan teks (kompres gambar di dalam PDF saja)</option>
+          <option value="raster">Rasterisasi (paling kecil, teks jadi gambar)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="runBtn" disabled>Kompres sekarang</button>
+      <button class="btn ghost" id="zipBtn" disabled>Unduh semua (ZIP)</button>
+      <button class="btn ghost" id="clearBtn" disabled>Bersihkan</button>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="tips">
+      <b>Cara kerja:</b> Ringkas mencari kualitas setinggi mungkin yang masih muat di bawah target. Resolusi baru diturunkan kalau kualitas saja tidak cukup.
+      Untuk PDF, teks dan grafik vektor dibiarkan utuh; hanya gambar di dalamnya yang dikompres. Untuk PPTX/DOCX/XLSX, gambar di dalam file dikompres dan isi lainnya tidak diubah.
+      1 MB dihitung 1.000.000 byte supaya aman untuk batas upload di formulir mana pun.
+    </div>
+  </section>
+
+  <!-- ================= ENHANCE ================= -->
+  <section id="tab-enhance" class="panel hidden">
+    <div class="enh">
+      <div class="side">
+        <div class="drop" id="eDrop" style="padding:22px 14px">
+          <strong style="font-size:15px">Pilih gambar</strong>
+          <span>JPG · PNG · WEBP · BMP</span>
+          <input type="file" id="eInput" accept="image/*" hidden>
+        </div>
+
+        <div>
+          <div class="range" style="margin-bottom:6px"><div><span>Metode</span></div></div>
+          <div class="seg" id="eMethod">
+            <button aria-pressed="true" data-v="ai">AI (ESRGAN)</button>
+            <button aria-pressed="false" data-v="classic">Klasik (cepat)</button>
+          </div>
+        </div>
+        <div>
+          <div class="range" style="margin-bottom:6px"><div><span>Perbesar resolusi</span></div></div>
+          <div class="seg" id="eScale">
+            <button aria-pressed="false" data-v="1">1×</button>
+            <button aria-pressed="true" data-v="2">2×</button>
+            <button aria-pressed="false" data-v="4">4×</button>
+          </div>
+        </div>
+        <label class="range"><div><span>Ketajaman</span><span id="vSharp">50</span></div><input type="range" id="eSharp" min="0" max="100" value="50"></label>
+        <label class="range"><div><span>Kurangi noise / kotak-kotak JPG</span><span id="vDenoise">30</span></div><input type="range" id="eDenoise" min="0" max="100" value="30"></label>
+        <label class="range"><div><span>Kecerahan warna</span><span id="vSat">10</span></div><input type="range" id="eSat" min="-50" max="60" value="10"></label>
+        <label class="check"><input type="checkbox" id="eAuto" checked> Auto kontras</label>
+        <label class="f">Format unduhan
+          <select id="eFormat"><option value="image/png">PNG (tanpa kehilangan kualitas)</option><option value="image/jpeg" selected>JPG kualitas 95%</option><option value="image/webp">WEBP kualitas 95%</option></select>
+        </label>
+        <button class="btn" id="eRun" disabled>Perjelas gambar</button>
+        <div class="status" id="eStatus"></div>
+        <div class="bar hidden" id="eBar"><i></i></div>
+      </div>
+
+      <div>
+        <div class="stage" id="stage"><div class="empty">Pilih gambar untuk mulai.<br><small>Geser garis di tengah untuk membandingkan sebelum &amp; sesudah.</small></div></div>
+        <div class="info" id="eInfo"></div>
+        <div class="actions">
+          <button class="btn" id="eDl" disabled>Unduh hasil</button>
+          <button class="btn ghost" id="eToCompress" disabled>Kompres hasil ini</button>
+        </div>
+      </div>
+    </div>
+    <div class="tips">
+      <b>AI (ESRGAN)</b> menebak ulang detail yang hilang dan hasilnya paling bagus untuk foto kecil/buram. Pertama kali dipakai, model (±1 MB) dimuat sekali, lalu prosesnya memakai GPU perangkatmu.
+      <b>Klasik</b> memakai pembesaran Lanczos + penajaman + pengurang noise, jauh lebih cepat untuk gambar besar.
+    </div>
+  </section>
+
+  <footer>Ringkas · semua proses berjalan di browser kamu. Tutup tab = semua data hilang.</footer>
+</div>
+
+<script src="lib/pako.min.js"></script>
+<script src="lib/UPNG.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pica.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
