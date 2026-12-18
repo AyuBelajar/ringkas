@@ -656,8 +656,7 @@ wireDrop($('#drop'), $('#fileInput'), addFiles);
 /* ---------- tabs ---------- */
 $$('.tab').forEach(t => t.onclick = () => {
   $$('.tab').forEach(x => x.setAttribute('aria-selected', String(x === t)));
-  $('#tab-compress').classList.toggle('hidden', t.dataset.tab !== 'compress');
-  $('#tab-enhance').classList.toggle('hidden', t.dataset.tab !== 'enhance');
+  ['compress', 'convert', 'enhance'].forEach(n => $('#tab-' + n).classList.toggle('hidden', t.dataset.tab !== n));
 });
 
 /* ================= PERJELAS GAMBAR ================= */
@@ -858,7 +857,8 @@ $('#eToCompress').onclick = () => {
 // paste gambar dari clipboard
 window.addEventListener('paste', e => {
   const files = [...(e.clipboardData?.files || [])]; if (!files.length) return;
-  if (!$('#tab-enhance').classList.contains('hidden')) loadEnhanceFile(files[0]); else addFiles(files);
+  if (!$('#tab-enhance').classList.contains('hidden')) loadEnhanceFile(files[0]);
+  else if (!$('#tab-convert').classList.contains('hidden')) cAdd(files); else addFiles(files);
 });
 
 // untuk pengujian otomatis

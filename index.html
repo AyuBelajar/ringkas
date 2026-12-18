@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ringkas — Kompres & Perjelas File</title>
+<title>Ringkas — Kompres, Ubah Format & Perjelas File</title>
 <meta name="description" content="Kompres PDF, JPG, PNG, PPTX, DOCX ke ukuran yang kamu tentukan dan perjelas gambar beresolusi rendah. Semua diproses di browser, tanpa upload.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23155e75'/><path d='M18 22h28M22 32h20M26 42h12' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>">
 <style>
@@ -103,13 +103,14 @@ footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
   <header>
     <div class="brand">
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M7 12h10M9.5 17h5"/></svg></div>
-      <div><h1>Ringkas</h1><p>Kompres file ke ukuran yang kamu mau &amp; perjelas gambar</p></div>
+      <div><h1>Ringkas</h1><p>Kompres, ubah format &amp; perjelas file — langsung di browser</p></div>
     </div>
     <div class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Diproses di perangkatmu — tidak ada upload</div>
   </header>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="compress">Kompres File</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="convert">Ubah Format</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="enhance">Perjelas Gambar</button>
   </div>
 
@@ -163,6 +164,64 @@ footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
       <b>Cara kerja:</b> Ringkas mencari kualitas setinggi mungkin yang masih muat di bawah target. Resolusi baru diturunkan kalau kualitas saja tidak cukup.
       Untuk PDF, teks dan grafik vektor dibiarkan utuh; hanya gambar di dalamnya yang dikompres. Untuk PPTX/DOCX/XLSX, gambar di dalam file dikompres dan isi lainnya tidak diubah.
       1 MB dihitung 1.000.000 byte supaya aman untuk batas upload di formulir mana pun.
+    </div>
+  </section>
+
+
+  <!-- ================= UBAH FORMAT ================= -->
+  <section id="tab-convert" class="panel hidden">
+    <div class="drop" id="cDrop">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0e7490" stroke-width="2"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+      <strong>Tarik file ke sini atau klik untuk memilih (boleh banyak)</strong>
+      <span>PDF · JPG · PNG · WEBP · BMP · DOCX · XLSX · CSV · TXT</span>
+      <input type="file" id="cInput" multiple hidden>
+    </div>
+
+    <div class="list" id="cList"></div>
+    <div class="note" id="cWarn" style="color:var(--warn)"></div>
+
+    <div class="controls">
+      <label class="f">Ubah ke
+        <select id="cTarget"></select>
+      </label>
+      <label class="f hidden" id="oWord">Hasil Word
+        <select id="cWordMode">
+          <option value="text" selected>Teks bisa diedit</option>
+          <option value="layout">Tampilan sama persis (halaman jadi gambar)</option>
+        </select>
+      </label>
+      <label class="f hidden" id="oPage">Ukuran halaman PDF
+        <div class="target">
+          <select id="cPage"><option value="a4" selected>A4</option><option value="f4">F4 / Folio</option><option value="letter">Letter</option><option value="fit">Sesuai ukuran gambar</option></select>
+          <select id="cMargin" style="width:120px"><option value="small" selected>Ada margin</option><option value="none">Tanpa margin</option></select>
+        </div>
+      </label>
+      <label class="f hidden" id="oDpi">Resolusi gambar
+        <select id="cDpi"><option value="100">Sedang (100 DPI)</option><option value="150" selected>Tajam (150 DPI)</option><option value="300">Cetak (300 DPI)</option></select>
+      </label>
+    </div>
+    <div class="controls" style="margin-top:0">
+      <label class="check hidden" id="oMerge"><input type="checkbox" id="cMerge" checked> Gabungkan semua jadi 1 file (urutan sesuai daftar)</label>
+      <label class="check hidden" id="oOcr"><input type="checkbox" id="cOcr" checked> Baca teks dari gambar/hasil scan (OCR)</label>
+      <label class="f hidden" id="oMergeName">Nama file gabungan
+        <input type="text" id="cMergeName" placeholder="mis. laporan-lengkap" style="font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px">
+      </label>
+    </div>
+    <div class="note" id="cHint"></div>
+
+    <div class="actions">
+      <button class="btn" id="cRun" disabled>Ubah sekarang</button>
+      <button class="btn ghost" id="cSort" disabled>Urutkan nama A→Z</button>
+      <button class="btn ghost" id="cZip" disabled>Unduh semua (ZIP)</button>
+      <button class="btn ghost" id="cClear" disabled>Bersihkan</button>
+    </div>
+    <div class="status" id="cStatus" style="margin-top:10px"></div>
+    <div class="list" id="cOut"></div>
+
+    <div class="tips">
+      <b>Bisa:</b> PDF → Word/JPG/PNG/TXT · Gambar → PDF/Word/JPG/PNG/WEBP/TXT · Word → PDF/JPG/PNG/TXT · Excel ↔ CSV, Excel/CSV → PDF · TXT → PDF/Word.
+      <b>Gabung:</b> banyak gambar/PDF/Word jadi 1 PDF, atau jadi 1 Word. Atur urutan dengan tombol ↑ ↓.
+      <b>Belum bisa:</b> PPTX/PPT/DOC lama, karena butuh aplikasi Office untuk merender.
     </div>
   </section>
 
@@ -227,5 +286,6 @@ footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
 <script src="lib/jszip.min.js"></script>
 <script src="lib/pica.min.js"></script>
 <script src="app.js"></script>
+<script src="convert.js"></script>
 </body>
 </html>
